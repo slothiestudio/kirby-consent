@@ -112,21 +112,16 @@ Kirby::plugin('slothiestudio/consent', [
             return [
                 'label' => ['de' => 'Cookie-Banner', 'en' => 'Cookie banner'],
                 'icon' => 'shield',
-                // Rows of half-width fields, so the ones side by side line up
+                // The intro across the full width, then rows of half-width fields,
+                // so the ones side by side line up
                 'fields' => [
                     'consent_info' => [
-                        'width' => '1/2',
                         'type' => 'info',
                         'label' => false,
                         'text' => [
                             'de' => 'Der Banner fragt Besucher:innen um Erlaubnis, bevor Dienste wie Statistik geladen werden. Er erscheint erst, wenn Text und beide Buttons ausgefüllt sind, und nur auf Domains, auf denen er eingeschaltet ist. Ohne Banner wird keiner dieser Dienste geladen. Die Texte werden pro Sprache erfasst: Sprache oben wechseln.',
                             'en' => 'The banner asks visitors for permission before services such as analytics are loaded. It appears once the text and both buttons are filled in, and only on domains where it is turned on. Without the banner, none of these services are loaded. Texts are entered per language: switch the language at the top.',
                         ],
-                    ],
-                    // Keeps the intro at half width, like every other field
-                    'consent_gap' => [
-                        'type' => 'gap',
-                        'width' => '1/2',
                     ],
                     'consent_title' => $text(
                         ['de' => 'Titel', 'en' => 'Title'],
