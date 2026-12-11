@@ -33,8 +33,8 @@ $plugin = $kirby->plugin('slothiestudio/consent');
     <?php if ($site->consent_title()->isNotEmpty()): ?>
       <p id="consent-title" class="<?= esc($extra('consent-banner__title', $titleClass ?? null)) ?>"><?= $label('title') ?></p>
     <?php endif ?>
-    <?php // The link to the privacy policy is part of the text (link button in the Panel) ?>
-    <p class="consent-banner__text"><?= $site->consent_text()->kirbytextinline() ?></p>
+    <?php // Writer field (link to the privacy policy included); page links are stored as permalinks ?>
+    <p class="consent-banner__text"><?= $site->consent_text()->permalinksToUrls() ?></p>
   </div>
   <div class="consent-banner__actions">
     <button type="button" data-consent="denied" class="<?= esc($extra('consent-banner__button', $buttonClass ?? null)) ?>"><?= $label('deny') ?></button>
