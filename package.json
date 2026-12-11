@@ -1,0 +1,21 @@
+{
+  "name": "kirby-consent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "kirbyup dev src/panel/index.ts",
+    "build": "npm run build:panel && npm run build:site",
+    "build:panel": "kirbyup build src/panel/index.ts",
+    "build:site": "tsc -p tsconfig.site.json",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "devDependencies": {
+    "kirby-types": "^2.0.0",
+    "kirbyup": "^4.0.0",
+    "typescript": "^6.0.3",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
+  },
+  "description": "Consent banner for Kirby: loads analytics and other scripts only after the visitor agrees",
+  "license": "MIT"
+}

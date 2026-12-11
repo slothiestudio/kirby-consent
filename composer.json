@@ -1,0 +1,27 @@
+{
+  "name": "slothiestudio/kirby-consent",
+  "description": "Consent banner for Kirby: loads analytics and other scripts only after the visitor agrees",
+  "type": "kirby-plugin",
+  "license": "MIT",
+  "keywords": ["kirby", "kirby-plugin", "consent", "cookie-banner", "privacy", "gdpr"],
+  "homepage": "https://github.com/slothiestudio/kirby-consent",
+  "authors": [
+    {
+      "name": "Slothie Studio",
+      "homepage": "https://github.com/slothiestudio"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "getkirby/composer-installer": "^1.2"
+  },
+  "extra": {
+    "installer-name": "kirby-consent"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "allow-plugins": {
+      "getkirby/composer-installer": true
+    }
+  }
+}

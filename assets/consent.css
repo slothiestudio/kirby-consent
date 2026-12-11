@@ -1,0 +1,127 @@
+/*
+ * Consent banner. Fits into the site by default: it inherits the site's font
+ * and uses the page's text color for borders. Adapt it per site by setting
+ * the variables below in the site's own CSS, e.g.
+ *
+ *   .consent-banner {
+ *     --consent-bg: #1f193d;
+ *     --consent-color: #fffff7;
+ *     --consent-radius: 20px;
+ *   }
+ *
+ * Everything sits in the "components" layer with :where() selectors (no
+ * specificity), so any site CSS wins, Tailwind utilities included.
+ */
+
+@layer components {
+  :where(.consent-banner) {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--consent-z, 1000);
+    box-sizing: border-box;
+    padding: var(--consent-padding, 1.5rem);
+    background: var(--consent-bg, Canvas);
+    color: var(--consent-color, CanvasText);
+    font: var(--consent-font, inherit);
+    box-shadow: var(--consent-shadow, 0 0.5rem 2rem rgb(0 0 0 / 0.15));
+  }
+
+  :where(.consent-banner[hidden]) {
+    display: none;
+  }
+
+  :where(.consent-banner__title) {
+    margin: 0 0 var(--consent-gap, 0.75rem);
+    font: var(--consent-title-font, inherit);
+    font-weight: var(--consent-title-weight, 600);
+  }
+
+  :where(.consent-banner__text) {
+    margin: 0;
+  }
+
+  :where(.consent-banner__text a) {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  :where(.consent-banner__actions) {
+    display: flex;
+    gap: var(--consent-button-gap, 0.5rem);
+    margin-top: var(--consent-actions-gap, 1.5rem);
+  }
+
+  /* Both buttons look the same on purpose: declining must be as easy as agreeing */
+  :where(.consent-banner__button) {
+    flex: 1;
+    padding: var(--consent-button-padding, 0.5rem 1rem);
+    border: var(--consent-button-border, 1px solid currentColor);
+    border-radius: var(--consent-button-radius, 999px);
+    background: var(--consent-button-bg, transparent);
+    color: var(--consent-button-color, inherit);
+    font: var(--consent-button-font, inherit);
+    cursor: pointer;
+  }
+
+  :where(.consent-banner__button:hover) {
+    background: var(--consent-button-hover-bg, var(--consent-button-bg, transparent));
+    color: var(--consent-button-hover-color, var(--consent-button-color, inherit));
+  }
+
+  :where(.consent-banner__button:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Footer button that reopens the banner: looks like the links around it */
+  :where(.consent-settings) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Position (set in the Panel). Phones: always full width at the bottom. */
+  @media (min-width: 64rem) {
+    :where(.consent-banner:not([data-position="bar"])) {
+      width: 100%;
+      max-width: var(--consent-width, 28rem);
+      bottom: var(--consent-offset, 1.5rem);
+      border-radius: var(--consent-radius, 0.5rem);
+    }
+
+    :where(.consent-banner[data-position="bottom-left"]) {
+      right: auto;
+      left: var(--consent-offset, 1.5rem);
+    }
+
+    :where(.consent-banner[data-position="bottom-right"]) {
+      left: auto;
+      right: var(--consent-offset, 1.5rem);
+    }
+
+    :where(.consent-banner[data-position="bottom-center"]) {
+      right: auto;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    :where(.consent-banner[data-position="bar"]) {
+      display: flex;
+      align-items: center;
+      gap: var(--consent-bar-gap, 3rem);
+      padding-inline: var(--consent-bar-padding, 3rem);
+    }
+
+    :where(.consent-banner[data-position="bar"] .consent-banner__body) {
+      flex: 1;
+    }
+
+    :where(.consent-banner[data-position="bar"] .consent-banner__actions) {
+      flex-shrink: 0;
+      margin-top: 0;
+    }
+  }
+}

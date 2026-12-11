@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "assets",
+    "rootDir": "src",
+    "removeComments": false
+  },
+  "include": ["src/consent.ts"]
+}
