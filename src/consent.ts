@@ -23,6 +23,56 @@ const KEY = "slothiestudio-consent";
 const banner = document.getElementById("consent-banner");
 let loaded = false;
 
+// While the banner shows, reserve its height at the bottom of the viewport,
+// so keyboard focus and anchor jumps don't land behind it (WCAG 2.4.11).
+// The height is also in --consent-space on <html>, to lift fixed elements.
+const root = document.documentElement;
+
+function reserveSpace(banner: HTMLElement): void {
+  const top = banner.getBoundingClientRect().top;
+  const space = top > 0 ? `${Math.ceil(window.innerHeight - top)}px` : "";
+  root.style.scrollPaddingBottom = space;
+  if (space) root.style.setProperty("--consent-space", space);
+  else root.style.removeProperty("--consent-space");
+}
+
+// Focus only scrolls when the element is outside the viewport, so an element
+// that is in view but behind the banner gets scrolled clear of it here.
+function revealFocus(banner: HTMLElement, event: FocusEvent): void {
+  const target = event.target;
+  if (banner.hidden || !(target instanceof Element) || banner.contains(target)) return;
+
+  const box = target.getBoundingClientRect();
+  const cover = banner.getBoundingClientRect();
+  const overlaps =
+    box.bottom > cover.top &&
+    box.top < cover.bottom &&
+    box.right > cover.left &&
+    box.left < cover.right;
+  if (overlaps) target.scrollIntoView({ block: "nearest" });
+}
+
+let watching = false;
+
+function show(banner: HTMLElement): void {
+  banner.hidden = false;
+  reserveSpace(banner);
+  if (watching) return;
+  watching = true;
+
+  document.addEventListener("focusin", (event) => revealFocus(banner, event));
+  window.addEventListener("resize", () => !banner.hidden && reserveSpace(banner));
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => !banner.hidden && reserveSpace(banner)).observe(banner);
+  }
+}
+
+function hide(banner: HTMLElement): void {
+  banner.hidden = true;
+  root.style.scrollPaddingBottom = "";
+  root.style.removeProperty("--consent-space");
+}
+
 function isChoice(value: unknown): value is Choice {
   return value === "granted" || value === "denied";
 }
@@ -75,7 +125,7 @@ function init(banner: HTMLElement): void {
 
   const stored = localStorage.getItem(KEY);
   if (isChoice(stored)) apply(stored);
-  else banner.hidden = false;
+  else show(banner);
 
   banner.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLElement>("[data-consent]");
@@ -83,7 +133,7 @@ function init(banner: HTMLElement): void {
     if (!isChoice(choice)) return;
 
     localStorage.setItem(KEY, choice);
-    banner.hidden = true;
+    hide(banner);
 
     // Scripts already running can't be unloaded: reload the page without them
     if (choice === "denied" && loaded) location.reload();
@@ -92,7 +142,7 @@ function init(banner: HTMLElement): void {
 
   for (const button of document.querySelectorAll<HTMLElement>("[data-consent-open]")) {
     button.addEventListener("click", () => {
-      banner.hidden = false;
+      show(banner);
       banner.querySelector("button")?.focus();
     });
   }

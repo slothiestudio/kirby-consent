@@ -50,11 +50,14 @@ tabs:
 
 Fill in the tab: text, both buttons and the footer link are required. Until they are filled in there's no banner, and none of the scripts load.
 
-**3. Snippets** (e.g. in your footer snippet):
+**3. Snippets:** the banner goes right at the start of `<body>` (after a skip link, if you have one), so keyboard users reach it first. The settings button goes wherever it fits, e.g. in the footer:
 
 ```php
-<?php snippet('consent/settings') ?> <!-- button that reopens the banner -->
+<!-- at the start of <body> -->
 <?php snippet('consent/banner') ?>
+
+<!-- e.g. in the footer: a button that reopens the banner -->
+<?php snippet('consent/settings') ?>
 ```
 
 Both snippets accept extra classes: `consent/banner` takes `class`, `titleClass` and `buttonClass`, and `consent/settings` takes `class`. Pass `'css' => false` to `consent/banner` to leave out the plugin's stylesheet and style it entirely yourself.
@@ -93,6 +96,16 @@ By default the banner uses the browser's page colours (`Canvas` and `CanvasText`
 | `--consent-button-hover-bg`, `--consent-button-hover-color` | same as above            |                                     |
 | `--consent-button-font`                                     | `inherit`                |                                     |
 | `--consent-bar-gap`, `--consent-bar-padding`                | `3rem`                   | Bar position                        |
+
+### Accessibility
+
+While the banner shows, the page reserves its height at the bottom (`scroll-padding-bottom`), and an element that gets keyboard focus behind the banner is scrolled clear of it. Fixed elements can't scroll: lift them with `--consent-space`, the banner's height, set on `<html>` while it shows:
+
+```css
+.my-fixed-button {
+  bottom: calc(1rem + var(--consent-space, 0px));
+}
+```
 
 The plugin's CSS sits in the `components` layer with `:where()` selectors, so any CSS of your own wins, Tailwind utilities included. For deeper changes, target the classes: `.consent-banner`, `.consent-banner__body`, `.consent-banner__title`, `.consent-banner__text`, `.consent-banner__actions`, `.consent-banner__button` and `.consent-settings`. The position is in `data-position` (`bottom-left`, `bottom-center`, `bottom-right`, `bar`). On screens narrower than 64rem the banner is always full width at the bottom.
 
