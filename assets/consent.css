@@ -45,15 +45,23 @@
     text-decoration: underline;
   }
 
-  /* Always side by side and equally wide. On phones the banner is full width,
-     so a label that doesn't fit in half breaks onto a second line; on larger
-     screens labels stay on one line and the banner grows instead (below). */
+  /* Side by side and equally wide. On phones, when a label doesn't fit in
+     half the width, the buttons stack instead, each across the full width:
+     each takes half (the basis), but never less than its label (min-width),
+     so a longer label wraps the row. Stacked, the positive button is on top:
+     wrap-reverse stacks the rows from the bottom up, and side by side the
+     order stays the same. On larger screens they always stay side by side and
+     the banner grows instead (below). */
   :where(.consent-banner__actions) {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap-reverse;
     gap: var(--consent-button-gap, 0.5rem);
     margin-top: var(--consent-actions-gap, 1.5rem);
+  }
+
+  :where(.consent-banner__actions > *) {
+    flex: 1 0 calc(50% - var(--consent-button-gap, 0.5rem) / 2);
+    min-width: max-content;
   }
 
   /* Both buttons look the same on purpose: declining must be as easy as agreeing */
@@ -95,7 +103,13 @@
     }
 
     :where(.consent-banner__actions) {
+      display: grid;
+      grid-auto-flow: column;
       grid-auto-columns: 1fr;
+    }
+
+    :where(.consent-banner__actions > *) {
+      min-width: auto;
     }
 
     :where(.consent-banner__button) {
