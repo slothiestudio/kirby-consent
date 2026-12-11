@@ -14,7 +14,6 @@ Kirby::plugin('slothiestudio/consent', [
     ],
     'snippets' => [
         'consent/banner' => __DIR__ . '/snippets/banner.php',
-        'consent/settings' => __DIR__ . '/snippets/settings.php',
     ],
     // Panel view: loads a page as a visitor without a choice and as one who
     // agreed, and lists requests to other domains (src/panel)
@@ -88,7 +87,7 @@ Kirby::plugin('slothiestudio/consent', [
                 return false;
             }
 
-            foreach (['text', 'deny', 'grant', 'settings'] as $key) {
+            foreach (['text', 'deny', 'grant'] as $key) {
                 if ($this->content()->get('consent_' . $key)->isEmpty()) {
                     return false;
                 }
@@ -101,7 +100,7 @@ Kirby::plugin('slothiestudio/consent', [
         'consent/tab' => function () {
             // Panel labels follow the user's interface language. Texts are
             // translatable, so each site language gets its own.
-            $text = fn (array $label, array $help, bool $required = false, string $width = '1/2') => [
+            $text = fn (array $label, array|null $help = null, bool $required = false, string $width = '1/1') => [
                 'label' => $label,
                 'help' => $help,
                 'type' => 'text',
@@ -113,17 +112,34 @@ Kirby::plugin('slothiestudio/consent', [
             return [
                 'label' => ['de' => 'Cookie-Banner', 'en' => 'Cookie banner'],
                 'icon' => 'shield',
+                // Rows of half-width fields, so the ones side by side line up
                 'fields' => [
                     'consent_info' => [
+                        'width' => '1/2',
                         'type' => 'info',
                         'label' => false,
                         'text' => [
-                            'de' => 'Der Banner fragt Besucher:innen um Erlaubnis, bevor Dienste wie Statistik geladen werden. Er erscheint erst, wenn Text, beide Buttons und der Link im Footer ausgefüllt sind, und nur auf Domains, auf denen er eingeschaltet ist. Ohne Banner wird keiner dieser Dienste geladen. Die Texte werden pro Sprache erfasst: Sprache oben wechseln.',
-                            'en' => 'The banner asks visitors for permission before services such as analytics are loaded. It appears once the text, both buttons and the footer link are filled in, and only on domains where it is turned on. Without the banner, none of these services are loaded. Texts are entered per language: switch the language at the top.',
+                            'de' => 'Der Banner fragt Besucher:innen um Erlaubnis, bevor Dienste wie Statistik geladen werden. Er erscheint erst, wenn Text und beide Buttons ausgefüllt sind, und nur auf Domains, auf denen er eingeschaltet ist. Ohne Banner wird keiner dieser Dienste geladen. Die Texte werden pro Sprache erfasst: Sprache oben wechseln.',
+                            'en' => 'The banner asks visitors for permission before services such as analytics are loaded. It appears once the text and both buttons are filled in, and only on domains where it is turned on. Without the banner, none of these services are loaded. Texts are entered per language: switch the language at the top.',
                         ],
                     ],
+                    // Keeps the intro at half width, like every other field
+                    'consent_gap' => [
+                        'type' => 'gap',
+                        'width' => '1/2',
+                    ],
+                    'consent_title' => $text(
+                        ['de' => 'Titel', 'en' => 'Title'],
+                        [
+                            'de' => 'Kurze Überschrift über dem Text, z. B. «Datenschutz». Optional.',
+                            'en' => 'Short heading above the text, e.g. “Privacy”. Optional.',
+                        ],
+                        false,
+                        '1/2',
+                    ),
                     'consent_position' => [
                         'label' => ['de' => 'Position', 'en' => 'Position'],
+                        'width' => '1/2',
                         'type' => 'toggles',
                         'default' => 'bottom-left',
                         'help' => [
@@ -138,69 +154,30 @@ Kirby::plugin('slothiestudio/consent', [
                             ['value' => 'bar', 'text' => ['de' => 'Leiste unten', 'en' => 'Bottom bar']],
                         ],
                     ],
-                    'consent_title' => $text(
-                        ['de' => 'Titel', 'en' => 'Title'],
-                        [
-                            'de' => 'Kurze Überschrift über dem Text, z. B. «Datenschutz». Optional.',
-                            'en' => 'Short heading above the text, e.g. “Privacy”. Optional.',
-                        ],
-                        false,
-                        '1/1',
-                    ),
                     'consent_text' => [
                         'label' => ['de' => 'Text', 'en' => 'Text'],
                         'help' => [
-                            'de' => 'Nennt die Dienste, was sie tun und welche Angaben sie aus dem Browser lesen oder speichern, und fragt nach der Zustimmung.',
-                            'en' => 'Names the services, what they do and what they read from or store in the browser, and asks for consent.',
+                            'de' => 'Nennt die Dienste, was sie tun und welche Angaben sie aus dem Browser lesen oder speichern, und fragt nach der Zustimmung. Den Link zur Datenschutzerklärung mit dem Link-Button einfügen, z. B. auf «Mehr erfahren».',
+                            'en' => 'Names the services, what they do and what they read from or store in the browser, and asks for consent. Add the link to the privacy policy with the link button, e.g. on “Learn more”.',
                         ],
+                        'width' => '1/2',
                         'type' => 'textarea',
                         'required' => true,
                         'translate' => true,
                         'size' => 'small',
                         'buttons' => ['bold', 'italic', 'link'],
                     ],
-                    'consent_more' => $text(
-                        ['de' => 'Linktext zur Datenschutzerklärung', 'en' => 'Privacy policy link text'],
-                        [
-                            'de' => 'Steht am Ende des Texts, z. B. «Mehr erfahren». Optional.',
-                            'en' => 'Shown at the end of the text, e.g. “Learn more”. Optional.',
-                        ],
-                    ),
-                    'consent_privacy' => [
-                        'label' => ['de' => 'Datenschutzerklärung', 'en' => 'Privacy policy'],
-                        'type' => 'link',
-                        'options' => ['page', 'url'],
-                        'translate' => true,
-                        'width' => '1/2',
-                        'help' => [
-                            'de' => 'Seite auswählen oder externe URL eingeben. Der Link erscheint, wenn Linktext und Ziel ausgefüllt sind.',
-                            'en' => 'Pick a page or enter an external URL. The link appears when both text and target are filled in.',
-                        ],
-                    ],
                     'consent_deny' => $text(
-                        ['de' => 'Button «Ablehnen»', 'en' => 'Button “Decline”'],
-                        [
-                            'de' => 'Lehnt die Dienste ab. Sieht gleich aus wie «Einverstanden», damit Ablehnen gleich einfach ist.',
-                            'en' => 'Declines the services. Looks the same as “Agree”, so declining is just as easy.',
-                        ],
+                        ['de' => 'Button-Text «Ablehnen»', 'en' => 'Button text “Decline”'],
+                        null,
                         true,
+                        '1/4',
                     ),
                     'consent_grant' => $text(
-                        ['de' => 'Button «Einverstanden»', 'en' => 'Button “Agree”'],
-                        [
-                            'de' => 'Erlaubt die Dienste. Erst dann werden sie geladen.',
-                            'en' => 'Allows the services. Only then are they loaded.',
-                        ],
+                        ['de' => 'Button-Text «Einverstanden»', 'en' => 'Button text “Agree”'],
+                        null,
                         true,
-                    ),
-                    'consent_settings' => $text(
-                        ['de' => 'Link im Footer', 'en' => 'Footer link'],
-                        [
-                            'de' => 'Öffnet den Banner wieder, damit Besucher:innen ihre Wahl ändern oder widerrufen können, z. B. «Datenschutz-Einstellungen».',
-                            'en' => 'Opens the banner again, so visitors can change or withdraw their choice, e.g. “Privacy settings”.',
-                        ],
-                        true,
-                        '1/1',
+                        '1/4',
                     ),
                 ],
             ];

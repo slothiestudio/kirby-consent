@@ -3,9 +3,8 @@
 A consent banner for [Kirby](https://getkirby.com) 6. Analytics and other scripts load only after the visitor agrees.
 
 - **Loads nothing before consent:** scripts are listed in the config and added to the page only after "Agree".
-- **Edited in the Panel:** texts per language, privacy link (a page or an external URL) and position.
+- **Edited in the Panel:** texts per language, with the link to the privacy policy in the text, and position.
 - **Fits the site:** inherits the site's font and colours; adapt it per site with CSS variables.
-- **Visitors can change their mind:** a button, e.g. in the footer, reopens the banner. Declining after agreeing reloads the page without the scripts.
 - **Consent check in the Panel:** lists every request to other domains before and after consent.
 - **Works with static caching:** the banner is part of every page's HTML, and a small script decides whether to show it.
 
@@ -48,19 +47,16 @@ tabs:
   consent: consent/tab
 ```
 
-Fill in the tab: text, both buttons and the footer link are required. Until they are filled in there's no banner, and none of the scripts load.
+Fill in the tab: the text and both buttons are required. Until they are filled in there's no banner, and none of the scripts load.
 
-**3. Snippets:** the banner goes right at the start of `<body>` (after a skip link, if you have one), so keyboard users reach it first. The settings button goes wherever it fits, e.g. in the footer:
+**3. Snippet:** the banner goes right at the start of `<body>` (after a skip link, if you have one), so keyboard users reach it first:
 
 ```php
 <!-- at the start of <body> -->
 <?php snippet('consent/banner') ?>
-
-<!-- e.g. in the footer: a button that reopens the banner -->
-<?php snippet('consent/settings') ?>
 ```
 
-Both snippets accept extra classes: `consent/banner` takes `class`, `titleClass` and `buttonClass`, and `consent/settings` takes `class`. Pass `'css' => false` to `consent/banner` to leave out the plugin's stylesheet and style it entirely yourself.
+The snippet accepts extra classes: `class`, `titleClass` and `buttonClass`. Pass `'css' => false` to `consent/banner` to leave out the plugin's stylesheet and style it entirely yourself.
 
 ## Styling
 
@@ -107,7 +103,7 @@ While the banner shows, the page reserves its height at the bottom (`scroll-padd
 }
 ```
 
-The plugin's CSS sits in the `components` layer with `:where()` selectors, so any CSS of your own wins, Tailwind utilities included. For deeper changes, target the classes: `.consent-banner`, `.consent-banner__body`, `.consent-banner__title`, `.consent-banner__text`, `.consent-banner__actions`, `.consent-banner__button` and `.consent-settings`. The position is in `data-position` (`bottom-left`, `bottom-center`, `bottom-right`, `bar`). On screens narrower than 64rem the banner is always full width at the bottom.
+The plugin's CSS sits in the `components` layer with `:where()` selectors, so any CSS of your own wins, Tailwind utilities included. For deeper changes, target the classes: `.consent-banner`, `.consent-banner__body`, `.consent-banner__title`, `.consent-banner__text`, `.consent-banner__actions` and `.consent-banner__button`. The position is in `data-position` (`bottom-left`, `bottom-center`, `bottom-right`, `bar`). On screens narrower than 64rem the banner is always full width at the bottom.
 
 Both buttons look the same on purpose: declining must be as easy as agreeing.
 

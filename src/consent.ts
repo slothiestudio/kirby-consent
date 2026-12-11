@@ -139,13 +139,6 @@ function init(banner: HTMLElement): void {
     if (choice === "denied" && loaded) location.reload();
     else apply(choice);
   });
-
-  for (const button of document.querySelectorAll<HTMLElement>("[data-consent-open]")) {
-    button.addEventListener("click", () => {
-      show(banner);
-      banner.querySelector("button")?.focus();
-    });
-  }
 }
 
 if (banner) init(banner);

@@ -119,12 +119,6 @@ function init(banner) {
         else
             apply(choice);
     });
-    for (const button of document.querySelectorAll("[data-consent-open]")) {
-        button.addEventListener("click", () => {
-            show(banner);
-            banner.querySelector("button")?.focus();
-        });
-    }
 }
 if (banner)
     init(banner);

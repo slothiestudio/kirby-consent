@@ -22,8 +22,6 @@ $extra = fn (string $base, ?string $classes) => trim($base . ' ' . ($classes ?? 
 $label = fn (string $key) => $site->content()->get('consent_' . $key)->esc();
 
 $position = $site->consent_position()->or('bottom-left')->value();
-$privacyUrl = $site->consent_privacy()->toUrl();
-$privacyExternal = $privacyUrl && ! $site->consent_privacy()->toPage();
 $plugin = $kirby->plugin('slothiestudio/consent');
 ?>
 
@@ -35,12 +33,8 @@ $plugin = $kirby->plugin('slothiestudio/consent');
     <?php if ($site->consent_title()->isNotEmpty()): ?>
       <p id="consent-title" class="<?= esc($extra('consent-banner__title', $titleClass ?? null)) ?>"><?= $label('title') ?></p>
     <?php endif ?>
-    <p class="consent-banner__text">
-      <?= $site->consent_text()->kirbytextinline() ?>
-      <?php if ($privacyUrl && $site->consent_more()->isNotEmpty()): ?>
-        <a href="<?= esc($privacyUrl) ?>"<?= $privacyExternal ? ' target="_blank" rel="noopener"' : '' ?>><?= $label('more') ?></a>
-      <?php endif ?>
-    </p>
+    <?php // The link to the privacy policy is part of the text (link button in the Panel) ?>
+    <p class="consent-banner__text"><?= $site->consent_text()->kirbytextinline() ?></p>
   </div>
   <div class="consent-banner__actions">
     <button type="button" data-consent="denied" class="<?= esc($extra('consent-banner__button', $buttonClass ?? null)) ?>"><?= $label('deny') ?></button>

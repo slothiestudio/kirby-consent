@@ -77,16 +77,6 @@
     outline-offset: 2px;
   }
 
-  /* Footer button that reopens the banner: looks like the links around it */
-  :where(.consent-settings) {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
   /* Position (set in the Panel). Phones: always full width at the bottom. */
   @media (min-width: 64rem) {
     :where(.consent-banner:not([data-position="bar"])) {
