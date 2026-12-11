@@ -159,7 +159,7 @@ Kirby::plugin('slothiestudio/consent', [
                         // Rich text without paragraphs: the banner shows it in one <p>
                         'type' => 'writer',
                         'inline' => true,
-                        'marks' => ['bold', 'italic', 'link'],
+                        'marks' => ['bold', 'link'],
                         'nodes' => false,
                         'required' => true,
                         'translate' => true,
