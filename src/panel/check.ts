@@ -23,6 +23,9 @@ export function framedRequests(url: string, mode: CheckMode): Promise<Request[]>
 
     const target = new URL(url, location.origin);
     target.searchParams.set("consent-check", mode);
+    // Unique per run, so the browser never answers from its HTTP cache with
+    // a page from an earlier run (or an older version of the plugin)
+    target.searchParams.set("consent-check-run", String(Date.now()));
     frame.src = target.href;
 
     const timeout = setTimeout(() => {
