@@ -45,15 +45,19 @@
     text-decoration: underline;
   }
 
+  /* Always side by side and equally wide. On phones the banner is full width,
+     so a label that doesn't fit in half breaks onto a second line; on larger
+     screens labels stay on one line and the banner grows instead (below). */
   :where(.consent-banner__actions) {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--consent-button-gap, 0.5rem);
     margin-top: var(--consent-actions-gap, 1.5rem);
   }
 
   /* Both buttons look the same on purpose: declining must be as easy as agreeing */
   :where(.consent-banner__button) {
-    flex: 1;
     padding: var(--consent-button-padding, 0.5rem 1rem);
     border: var(--consent-button-border, 1px solid currentColor);
     border-radius: var(--consent-button-radius, 999px);
@@ -88,8 +92,24 @@
     :where(.consent-banner:not([data-position="bar"])) {
       width: 100%;
       max-width: var(--consent-width, 28rem);
+      /* Grows past --consent-width when the buttons need more room. The text
+         doesn't count (contain below), only the buttons, each as wide as the
+         longer label. */
+      min-width: max-content;
       bottom: var(--consent-offset, 1.5rem);
       border-radius: var(--consent-radius, 0.5rem);
+    }
+
+    :where(.consent-banner:not([data-position="bar"]) .consent-banner__body) {
+      contain: inline-size;
+    }
+
+    :where(.consent-banner__actions) {
+      grid-auto-columns: 1fr;
+    }
+
+    :where(.consent-banner__button) {
+      white-space: nowrap;
     }
 
     :where(.consent-banner[data-position="bottom-left"]) {
