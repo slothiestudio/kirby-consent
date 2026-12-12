@@ -53,6 +53,25 @@ function hide(banner) {
     root.style.scrollPaddingBottom = "";
     root.style.removeProperty("--consent-space");
 }
+// The browser can refuse storage (strict privacy settings, blocked site
+// data): then the choice only lasts for this page, and the banner returns on
+// the next one. It must still close, so these never throw.
+function readChoice() {
+    try {
+        return localStorage.getItem(KEY);
+    }
+    catch {
+        return null;
+    }
+}
+function storeChoice(choice) {
+    try {
+        localStorage.setItem(KEY, choice);
+    }
+    catch {
+        // Not stored: see readChoice
+    }
+}
 function isChoice(value) {
     return value === "granted" || value === "denied";
 }
@@ -101,7 +120,7 @@ function init(banner) {
             apply("granted");
         return;
     }
-    const stored = localStorage.getItem(KEY);
+    const stored = readChoice();
     if (isChoice(stored))
         apply(stored);
     else
@@ -111,8 +130,8 @@ function init(banner) {
         const choice = button?.dataset.consent;
         if (!isChoice(choice))
             return;
-        localStorage.setItem(KEY, choice);
         hide(banner);
+        storeChoice(choice);
         // Scripts already running can't be unloaded: reload the page without them
         if (choice === "denied" && loaded)
             location.reload();
